@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solo AI — Smart AI Solutions</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-void: #040508;
+      --bg-deep: #080b12;
+      --bg-surface: #0d1220;
+      --bg-raised: #131928;
+      --bg-card: #161e30;
+      --bg-hover: #1c2538;
+      --border: rgba(255,255,255,0.07);
+      --border-bright: rgba(255,255,255,0.14);
+      --accent-cyan: #00e5ff;
+      --accent-blue: #4d7cfe;
+      --accent-violet: #7c4dff;
+      --accent-green: #00e676;
+      --accent-amber: #ffab40;
+      --accent-rose: #ff4d6d;
+      --text-primary: #e8edf8;
+      --text-secondary: #8b96b0;
+      --text-muted: #4a5568;
+      --glow-cyan: 0 0 40px rgba(0,229,255,0.18);
+      --glow-blue: 0 0 40px rgba(77,124,254,0.2);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #root { min-height: 100vh; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 99px; }
+
+    /* Animations */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+    @keyframes float { 0%,100% { transform:translateY(0px); } 50% { transform:translateY(-12px); } }
+    @keyframes glow-pulse { 0%,100% { box-shadow: 0 0 20px rgba(0,229,255,0.2); } 50% { box-shadow: 0 0 50px rgba(0,229,255,0.5); } }
+    @keyframes scanline { 0% { transform:translateY(-100%); } 100% { transform:translateY(100vh); } }
+    @keyframes orbit { 0% { transform:rotate(0deg) translateX(60px) rotate(0deg); } 100% { transform:rotate(360deg) translateX(60px) rotate(-360deg); } }
+    @keyframes typing { from { width:0; } to { width:100%; } }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+    @keyframes gradientShift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+    @keyframes nodeFloat { 0%,100% { transform:translate(0,0) scale(1); opacity:0.6; } 33% { transform:translate(15px,-20px) scale(1.1); opacity:0.9; } 66% { transform:translate(-10px,10px) scale(0.95); opacity:0.7; } }
+
+    .animate-fadeUp { animation: fadeUp 0.6s ease forwards; }
+    .animate-fadeIn { animation: fadeIn 0.4s ease forwards; }
+    .animate-float { animation: float 4s ease-in-out infinite; }
+    .animate-pulse { animation: pulse 2s ease-in-out infinite; }
+    .animate-spin { animation: spin 1s linear infinite; }
+    .animate-glow { animation: glow-pulse 2.5s ease-in-out infinite; }
+
+    /* Layout */
+    .app-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: var(--transition);
+      overflow: hidden;
+    }
+    .sidebar.collapsed { width: 68px; }
+
+    .sidebar-logo {
+      padding: 22px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      box-shadow: var(--glow-cyan);
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 20px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+
+    .nav-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+      color: var(--text-muted); text-transform: uppercase;
+      padding: 10px 10px 6px; white-space: nowrap; overflow: hidden;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 10px; border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition);
+      color: var(--text-secondary); font-size: 14px; font-weight: 500;
+      white-space: nowrap; margin-bottom: 2px; position: relative;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(77,124,254,0.18), rgba(0,229,255,0.08));
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0,229,255,0.2);
+    }
+    .nav-item.active::before {
+      content:''; position:absolute; left:0; top:20%; bottom:20%;
+      width:3px; background:var(--accent-cyan); border-radius:0 3px 3px 0;
+    }
+    .nav-icon { font-size: 18px; flex-shrink: 0; width: 22px; text-align: center; }
+    .nav-badge {
+      margin-left: auto; background: var(--accent-blue);
+      color: white; font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 700;
+    }
+
+    .sidebar-bottom {
+      padding: 14px 10px; border-top: 1px solid var(--border);
+    }
+    .user-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition);
+    }
+    .user-card:hover { background: var(--bg-hover); }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-blue));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .user-info { overflow: hidden; }
+    .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-plan { font-size: 11px; color: var(--accent-cyan); font-weight: 500; }
+
+    /* Main content */
+    .main-content {
+      margin-left: 240px;
+      flex: 1; min-height: 100vh;
+      transition: margin-left var(--transition);
+      overflow: auto;
+    }
+    .main-content.sidebar-collapsed { margin-left: 68px; }
+
+    /* Top bar */
+    .topbar {
+      height: 60px; border-bottom: 1px solid var(--border);
+      background: rgba(8,11,18,0.8); backdrop-filter: blur(20px);
+      display: flex; align-items: center; padding: 0 24px; gap: 16px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; flex:1; }
+    .topbar-search {
+      display:flex; align-items:center; gap:8px;
+      background:var(--bg-surface); border:1px solid var(--border);
+      border-radius: 99px; padding: 6px 14px; cursor:text;
+    }
+    .topbar-search input {
+      background:none; border:none; outline:none; color:var(--text-primary);
+      font-family:inherit; font-size:13px; width:180px;
+    }
+    .topbar-search input::placeholder { color: var(--text-muted); }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:var(--transition); font-size:16px;
+    }
+    .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-bright); }
+    .notif-dot {
+      width:8px; height:8px; background:var(--accent-rose); border-radius:50%;
+      position:absolute; top:6px; right:6px;
+    }
+
+    /* Page */
+    .page { padding: 28px 28px; animation: fadeIn 0.4s ease; }
+    .page-header { margin-bottom: 28px; }
+    .page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:26px; }
+    .page-subtitle { color:var(--text-secondary); font-size:14px; margin-top:4px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: var(--transition);
+    }
+    .card:hover { border-color: var(--border-bright); }
+    .card-glow { box-shadow: var(--glow-blue); }
+
+    .stat-card {
+      position:relative; overflow:hidden;
+    }
+    .stat-card::after {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(135deg, rgba(77,124,254,0.05), transparent);
+      pointer-events:none;
+    }
+    .stat-icon {
+      width:44px; height:44px; border-radius: var(--radius-sm);
+      display:flex; align-items:center; justify-content:center; font-size:20px;
+      margin-bottom:14px;
+    }
+    .stat-value { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; }
+    .stat-label { color:var(--text-secondary); font-size:13px; margin-top:3px; }
+    .stat-change {
+      font-size:12px; font-weight:600; margin-top:8px;
+      display:flex; align-items:center; gap:4px;
+    }
+    .stat-change.up { color:var(--accent-green); }
+    .stat-change.down { color:var(--accent-rose); }
+
+    /* Grid */
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+    .grid-auto { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+
+    /* Buttons */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding: 10px 20px; border-radius: var(--radius-sm); font-family:inherit;
+      font-size:14px; font-weight:600; cursor:pointer; border:none;
+      transition: var(--transition); text-decoration:none; white-space:nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      color: #000; box-shadow: 0 4px 20px rgba(77,124,254,0.35);
+    }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow: 0 6px 28px rgba(77,124,254,0.5); }
+    .btn-secondary {
+      background: var(--bg-raised); color:var(--text-primary);
+      border:1px solid var(--border);
+    }
+    .btn-secondary:hover { background:var(--bg-hover); border-color:var(--border-bright); }
+    .btn-ghost { background:transparent; color:var(--text-secondary); }
+    .btn-ghost:hover { color:var(--text-primary); background:var(--bg-hover); }
+    .btn-danger { background:rgba(255,77,109,0.15); color:var(--accent-rose); border:1px solid rgba(255,77,109,0.3); }
+    .btn-sm { padding:7px 14px; font-size:12px; }
+    .btn-lg { padding:14px 28px; font-size:16px; border-radius:var(--radius); }
+    .btn-icon { width:36px; height:36px; padding:0; border-radius:var(--radius-sm); }
+
+    /* Input */
+    .input-group { margin-bottom:16px; }
+    .input-label { font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em; }
+    .input {
+      width:100%; background:var(--bg-surface); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:10px 14px; color:var(--text-primary);
+      font-family:inherit; font-size:14px; outline:none; transition:var(--transition);
+    }
+    .input:focus { border-color:var(--accent-blue); box-shadow:0 0 0 3px rgba(77,124,254,0.15); }
+    .input::placeholder { color:var(--text-muted); }
+    select.input { appearance:none; cursor:pointer; }
+
+    /* Chat */
+    .chat-container { display:flex; flex-direction:column; height:calc(100vh - 200px); }
+    .chat-messages { flex:1; overflow-y:auto; padding:20px 0; display:flex; flex-direction:column; gap:18px; }
+    .chat-message { display:flex; gap:12px; }
+    .chat-message.user { flex-direction:row-reverse; }
+    .chat-avatar {
+      width:32px; height:32px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;
+    }
+    .chat-avatar.ai { background:linear-gradient(135deg,var(--accent-cyan),var(--accent-blue)); color:#000; }
+    .chat-avatar.user { background:linear-gradient(135deg,var(--accent-violet),var(--accent-rose)); }
+    .chat-bubble {
+      max-width:72%; padding:12px 16px; border-radius:var(--radius);
+      font-size:14px; line-height:1.65;
+    }
+    .chat-bubble.ai {
+      background:var(--bg-raised); border:1px solid var(--border);
+      border-top-left-radius:4px;
+    }
+    .chat-bubble.user {
+      background:linear-gradient(135deg,var(--accent-blue),var(--accent-violet));
+      color:white; border-top-right-radius:4px;
+    }
+    .chat-input-area {
+      display:flex; gap:10px; align-items:flex-end;
+      background:var(--bg-raised); border:1px solid var(--border);
+      border-radius:var(--radius); padding:12px;
+    }
+    .chat-input {
+      flex:1; background:none; border:none; outline:none;
+      color:var(--text-primary); font-family:inherit; font-size:14px;
+      resize:none; max-height:120px; line-height:1.5;
+    }
+    .chat-input::placeholder { color:var(--text-muted); }
+
+    /* Typing indicator */
+    .typing-dots { display:flex; gap:5px; padding:8px 4px; }
+    .typing-dot {
+      width:8px; height:8px; border-radius:50%; background:var(--accent-cyan);
+      animation:pulse 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay:0.2s; }
+    .typing-dot:nth-child(3) { animation-delay:0.4s; }
+
+    /* Upload zone */
+    .upload-zone {
+      border:2px dashed var(--border-bright); border-radius:var(--radius);
+      padding:40px; text-align:center; cursor:pointer; transition:var(--transition);
+      background:var(--bg-surface);
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color:var(--accent-cyan);
+      background:rgba(0,229,255,0.04);
+    }
+    .upload-icon { font-size:40px; margin-bottom:12px; }
+    .upload-title { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; margin-bottom:6px; }
+    .upload-sub { color:var(--text-secondary); font-size:13px; }
+
+    /* Badge */
+    .badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:3px 10px; border-radius:99px; font-size:11px; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.06em;
+    }
+    .badge-cyan { background:rgba(0,229,255,0.12); color:var(--accent-cyan); border:1px solid rgba(0,229,255,0.2); }
+    .badge-blue { background:rgba(77,124,254,0.12); color:var(--accent-blue); border:1px solid rgba(77,124,254,0.2); }
+    .badge-green { background:rgba(0,230,118,0.12); color:var(--accent-green); border:1px solid rgba(0,230,118,0.2); }
+    .badge-amber { background:rgba(255,171,64,0.12); color:var(--accent-amber); border:1px solid rgba(255,171,64,0.2); }
+    .badge-violet { background:rgba(124,77,255,0.12); color:var(--accent-violet); border:1px solid rgba(124,77,255,0.2); }
+
+    /* Progress */
+    .progress-bar { height:6px; background:var(--bg-hover); border-radius:99px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; transition:width 0.6s ease; }
+
+    /* Table */
+    .data-table { width:100%; border-collapse:collapse; }
+    .data-table th {
+      text-align:left; padding:10px 14px; font-size:11px; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted);
+      border-bottom:1px solid var(--border);
+    }
+    .data-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .data-table tr:hover td { background:var(--bg-hover); }
+
+    /* Toggle */
+    .toggle {
+      width:44px; height:24px; background:var(--bg-hover); border-radius:99px;
+      position:relative; cursor:pointer; transition:var(--transition); border:1px solid var(--border);
+    }
+    .toggle.on { background:var(--accent-cyan); border-color:var(--accent-cyan); }
+    .toggle::after {
+      content:''; position:absolute; top:2px; left:2px;
+      width:18px; height:18px; background:white; border-radius:50%;
+      transition:var(--transition); box-shadow:0 1px 4px rgba(0,0,0,0.3);
+    }
+    .toggle.on::after { transform:translateX(20px); }
+
+    /* Tabs */
+    .tabs { display:flex; gap:4px; background:var(--bg-surface); padding:4px; border-radius:var(--radius-sm); border:1px solid var(--border); }
+    .tab {
+      padding:8px 16px; border-radius:6px; font-size:13px; font-weight:600;
+      cursor:pointer; transition:var(--transition); color:var(--text-secondary);
+    }
+    .tab.active { background:var(--bg-card); color:var(--text-primary); box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+    .tab:hover:not(.active) { color:var(--text-primary); }
+
+    /* Landing */
+    .landing { min-height:100vh; }
+    .hero-section {
+      min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:60px 24px; text-align:center; position:relative; overflow:hidden;
+    }
+    .hero-bg {
+      position:absolute; inset:0; pointer-events:none;
+      background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(77,124,254,0.12), transparent),
+                  radial-gradient(ellipse 60% 40% at 20% 70%, rgba(0,229,255,0.08), transparent),
+                  radial-gradient(ellipse 50% 50% at 80% 80%, rgba(124,77,255,0.08), transparent);
+    }
+    .hero-grid {
+      position:absolute; inset:0; pointer-events:none;
+      background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size:50px 50px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    }
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(0,229,255,0.08); border:1px solid rgba(0,229,255,0.25);
+      border-radius:99px; padding:6px 16px; font-size:13px; font-weight:600;
+      color:var(--accent-cyan); margin-bottom:28px;
+    }
+    .hero-tag::before { content:''; width:6px; height:6px; background:var(--accent-cyan); border-radius:50%; animation:pulse 1.5s infinite; }
+    .hero-title {
+      font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(42px,7vw,80px);
+      line-height:1.05; margin-bottom:24px;
+    }
+    .hero-title .gradient-text {
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet));
+      background-size:200% auto;
+      animation: gradientShift 4s linear infinite;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .hero-desc {
+      font-size:clamp(16px,2.5vw,20px); color:var(--text-secondary); max-width:640px;
+      line-height:1.7; margin-bottom:40px; font-weight:300;
+    }
+    .hero-cta { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+    .hero-stats {
+      display:flex; gap:40px; margin-top:70px; flex-wrap:wrap; justify-content:center;
+    }
+    .hero-stat { text-align:center; }
+    .hero-stat-val {
+      font-family:'Syne',sans-serif; font-weight:800; font-size:32px;
+      background:linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .hero-stat-label { color:var(--text-muted); font-size:13px; margin-top:2px; }
+
+    /* Features */
+    .section { padding:80px 40px; max-width:1200px; margin:0 auto; }
+    .section-tag {
+      display:inline-flex; align-items:center; gap:6px;
+      color:var(--accent-blue); font-size:13px; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.1em; margin-bottom:16px;
+    }
+    .section-title { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,4vw,44px); margin-bottom:14px; }
+    .section-sub { color:var(--text-secondary); font-size:16px; max-width:560px; line-height:1.65; }
+
+    .feature-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:28px; transition:var(--transition);
+      cursor:default; position:relative; overflow:hidden;
+    }
+    .feature-card:hover {
+      border-color:var(--border-bright); transform:translateY(-3px);
+      box-shadow:0 20px 50px rgba(0,0,0,0.4);
+    }
+    .feature-card::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg, rgba(77,124,254,0.04), transparent);
+      opacity:0; transition:var(--transition);
+    }
+    .feature-card:hover::before { opacity:1; }
+    .feature-icon {
+      width:52px; height:52px; border-radius:var(--radius-sm);
+      display:flex; align-items:center; justify-content:center; font-size:24px;
+      margin-bottom:18px;
+    }
+    .feature-title { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; margin-bottom:10px; }
+    .feature-desc { color:var(--text-secondary); font-size:14px; line-height:1.65; }
+
+    /* Pricing */
+    .pricing-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:32px; transition:var(--transition);
+      position:relative; overflow:hidden;
+    }
+    .pricing-card.featured {
+      background:linear-gradient(135deg, rgba(77,124,254,0.12), rgba(0,229,255,0.05));
+      border-color:rgba(77,124,254,0.5);
+      box-shadow:0 0 40px rgba(77,124,254,0.15);
+    }
+    .pricing-badge {
+      position:absolute; top:16px; right:16px;
+    }
+    .pricing-name { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; margin-bottom:6px; }
+    .pricing-price { font-family:'Syne',sans-serif; font-weight:800; font-size:40px; }
+    .pricing-price span { font-size:16px; font-weight:500; color:var(--text-secondary); }
+    .pricing-desc { color:var(--text-secondary); font-size:14px; margin:10px 0 22px; }
+    .pricing-features { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+    .pricing-features li { font-size:14px; display:flex; gap:10px; align-items:flex-start; }
+    .pricing-features li::before { content:'✓'; color:var(--accent-cyan); font-weight:700; flex-shrink:0; }
+
+    /* Testimonials */
+    .testimonial-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px;
+    }
+    .testimonial-text { font-size:14px; line-height:1.7; color:var(--text-secondary); margin-bottom:18px; font-style:italic; }
+    .testimonial-author { display:flex; align-items:center; gap:10px; }
+    .testimonial-avatar {
+      width:36px; height:36px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;
+    }
+    .testimonial-name { font-size:14px; font-weight:600; }
+    .testimonial-role { font-size:12px; color:var(--text-muted); }
+    .stars { color:#fbbf24; font-size:14px; margin-bottom:10px; }
+
+    /* Footer */
+    .footer {
+      border-top:1px solid var(--border); padding:40px;
+      background:var(--bg-deep);
+    }
+    .footer-inner { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:32px; }
+    .footer-brand .logo-text { font-size:22px; }
+    .footer-brand p { color:var(--text-secondary); font-size:13px; margin-top:10px; max-width:260px; line-height:1.65; }
+    .footer-col h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:14px; }
+    .footer-col a { display:block; color:var(--text-secondary); font-size:13px; margin-bottom:8px; cursor:pointer; transition:var(--transition); }
+    .footer-col a:hover { color:var(--text-primary); }
+    .footer-bottom { max-width:1200px; margin:28px auto 0; padding-top:20px; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .footer-bottom p { color:var(--text-muted); font-size:12px; }
+
+    /* Login */
+    .auth-page {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      padding:24px; background: radial-gradient(ellipse at 50% 0%, rgba(77,124,254,0.1), transparent 60%);
+    }
+    .auth-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:40px; width:100%; max-width:440px;
+    }
+    .auth-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+    .auth-title { font-family:'Syne',sans-serif; font-weight:800; font-size:26px; margin-bottom:6px; }
+    .auth-sub { color:var(--text-secondary); font-size:14px; margin-bottom:28px; }
+    .auth-divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--text-muted); font-size:12px; }
+    .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+    .social-btn {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--bg-surface); cursor:pointer; transition:var(--transition);
+      font-size:14px; font-weight:500; color:var(--text-primary); font-family:inherit;
+    }
+    .social-btn:hover { background:var(--bg-hover); border-color:var(--border-bright); }
+
+    /* Charts container */
+    .chart-container { width:100%; height:280px; }
+
+    /* Notification */
+    .notification {
+      position:fixed; bottom:24px; right:24px; z-index:1000;
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:14px 18px;
+      display:flex; align-items:center; gap:12px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.5);
+      animation: fadeUp 0.4s ease;
+      max-width:340px;
+    }
+    .notif-icon { font-size:20px; flex-shrink:0; }
+    .notif-title { font-size:14px; font-weight:600; }
+    .notif-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+
+    /* Insight card */
+    .insight-card {
+      background:var(--bg-raised); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:14px 16px;
+      border-left:3px solid var(--accent-cyan);
+    }
+    .insight-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-cyan); margin-bottom:5px; }
+    .insight-text { font-size:13px; color:var(--text-secondary); line-height:1.6; }
+
+    /* AI thinking */
+    .ai-thinking {
+      background:linear-gradient(90deg, var(--bg-raised), rgba(0,229,255,0.04), var(--bg-raised));
+      background-size:200% 100%;
+      animation:shimmer 1.5s infinite;
+      border-radius:var(--radius-sm); height:14px;
+    }
+
+    /* Glow orb */
+    .glow-orb {
+      position:absolute; border-radius:50%; pointer-events:none; filter:blur(60px);
+    }
+
+    /* Scrollable content */
+    .scroll-x { overflow-x:auto; }
+
+    /* Mobile */
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.mobile-open { transform:translateX(0); }
+      .main-content { margin-left:0 !important; }
+      .grid-3, .grid-4 { grid-template-columns:repeat(2,1fr); }
+      .grid-2 { grid-template-columns:1fr; }
+      .page { padding:20px 16px; }
+      .topbar { padding:0 16px; }
+      .hero-stats { gap:24px; }
+      .section { padding:50px 20px; }
+      .footer-inner { flex-direction:column; }
+    }
+    @media(max-width:480px) {
+      .grid-3, .grid-4, .grid-2 { grid-template-columns:1fr; }
+    }
+
+    /* Misc */
+    .sep { height:1px; background:var(--border); margin:20px 0; }
+    .text-gradient {
+      background:linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .tag { display:inline-block; background:var(--bg-hover); border:1px solid var(--border); border-radius:99px; padding:4px 12px; font-size:12px; color:var(--text-secondary); margin:3px; cursor:pointer; transition:var(--transition); }
+    .tag:hover, .tag.active { border-color:var(--accent-cyan); color:var(--accent-cyan); background:rgba(0,229,255,0.06); }
+    .skeleton { background:linear-gradient(90deg, var(--bg-surface), var(--bg-hover), var(--bg-surface)); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:var(--radius-sm); }
+    .flex { display:flex; } .flex-col { flex-direction:column; } .items-center { align-items:center; } .justify-between { justify-content:space-between; } .gap-2 { gap:8px; } .gap-3 { gap:12px; } .gap-4 { gap:16px; } .flex-1 { flex:1; } .flex-wrap { flex-wrap:wrap; }
+    .mt-1 { margin-top:4px; } .mt-2 { margin-top:8px; } .mt-3 { margin-top:12px; } .mt-4 { margin-top:16px; } .mt-6 { margin-top:24px; } .mt-8 { margin-top:32px; }
+    .mb-1 { margin-bottom:4px; } .mb-2 { margin-bottom:8px; } .mb-3 { margin-bottom:12px; } .mb-4 { margin-bottom:16px; } .mb-6 { margin-bottom:24px; }
+    .w-full { width:100%; } .relative { position:relative; }
+    .text-sm { font-size:13px; } .text-xs { font-size:11px; } .text-muted { color:var(--text-muted); } .text-secondary { color:var(--text-secondary); } .text-cyan { color:var(--accent-cyan); } .text-green { color:var(--accent-green); } .text-amber { color:var(--accent-amber); }
+    .font-bold { font-weight:700; } .font-syne { font-family:'Syne',sans-serif; }
+    .overflow-hidden { overflow:hidden; } .truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── RECHARTS ───────────────────────────────────────────────────────────────
+const { LineChart, Line, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
+        XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = Recharts;
+
+// ─── ANTHROPIC API ───────────────────────────────────────────────────────────
+async function askClaude(messages, systemPrompt = "") {
+  const body = {
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 1000,
+    system: systemPrompt || "You are Solo AI — a helpful AI assistant for students and data analysts. Be concise, friendly, and educational. Use bullet points and structure your answers clearly.",
+    messages
+  };
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || "Sorry, I couldn't generate a response.";
+}
+
+// ─── NOTIFICATION ─────────────────────────────────────────────────────────────
+function Notification({ notif, onClose }) {
+  useEffect(() => {
+    const t = setTimeout(onClose, 3500);
+    return () => clearTimeout(t);
+  }, []);
+  if (!notif) return null;
+  return (
+    <div className="notification">
+      <span className="notif-icon">{notif.icon}</span>
+      <div>
+        <div className="notif-title">{notif.title}</div>
+        <div className="notif-desc">{notif.desc}</div>
+      </div>
+      <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} style={{marginLeft:'auto',color:'var(--text-muted)',fontSize:'16px'}}>✕</button>
+    </div>
+  );
+}
+
+// ─── LANDING PAGE ─────────────────────────────────────────────────────────────
+function LandingPage({ onNavigate }) {
+  const features = [
+    { icon:"🎓", color:"rgba(0,229,255,0.12)", iconColor:"var(--accent-cyan)", title:"AI Study Assistant", desc:"Get instant explanations, generate quizzes, and get homework help powered by advanced AI." },
+    { icon:"📊", color:"rgba(77,124,254,0.12)", iconColor:"var(--accent-blue)", title:"Data Analytics", desc:"Upload CSV/Excel files and get AI-generated insights, charts, and trend analysis automatically." },
+    { icon:"📄", color:"rgba(124,77,255,0.12)", iconColor:"var(--accent-violet)", title:"Document Summarizer", desc:"Upload PDFs and documents — Solo AI extracts key information and generates smart summaries." },
+    { icon:"💬", color:"rgba(0,230,118,0.12)", iconColor:"var(--accent-green)", title:"AI Chatbot", desc:"A conversational AI that understands context and helps you with any question, anytime." },
+    { icon:"📈", color:"rgba(255,171,64,0.12)", iconColor:"var(--accent-amber)", title:"Smart Reports", desc:"Export professional PDF reports from your data analysis with one click." },
+    { icon:"🔒", color:"rgba(255,77,109,0.12)", iconColor:"var(--accent-rose)", title:"Secure & Private", desc:"Your data is encrypted and private. We never share your information with third parties." },
+  ];
+  const testimonials = [
+    { text:"Solo AI completely transformed how I study. The quiz generator and instant explanations saved me hours every week. I went from C's to A's in just one semester.", name:"Amara Diallo", role:"University Student", avatar:"AD", color:"linear-gradient(135deg,#4d7cfe,#00e5ff)", stars:"★★★★★" },
+    { text:"As a data analyst, I used to spend days cleaning and visualizing data. Solo AI does it in minutes and the AI-generated insights are surprisingly accurate.", name:"James Okonkwo", role:"Data Analyst, TechCorp", avatar:"JO", color:"linear-gradient(135deg,#7c4dff,#4d7cfe)", stars:"★★★★★" },
+    { text:"The document summarizer is a game-changer for my research workflow. I can process 50-page reports in seconds and extract exactly what I need.", name:"Sofia Mensah", role:"Research Consultant", avatar:"SM", color:"linear-gradient(135deg,#00e676,#4d7cfe)", stars:"★★★★★" },
+  ];
+  const plans = [
+    { name:"Free", price:"$0", period:"/month", desc:"Perfect for getting started", features:["50 AI messages/month","3 file uploads","Basic data charts","Community support"], btn:"Get Started", featured:false },
+    { name:"Pro", price:"$19", period:"/month", desc:"Best for students & freelancers", features:["Unlimited AI messages","100 file uploads/month","Advanced analytics","PDF export","Priority support","Voice input"], btn:"Start Free Trial", featured:true },
+    { name:"Business", price:"$49", period:"/month", desc:"For teams and professionals", features:["Everything in Pro","Unlimited file uploads","Team workspace","API access","Custom branding","Dedicated support"], btn:"Contact Sales", featured:false },
+  ];
+  return (
+    <div className="landing">
+      {/* Hero */}
+      <nav style={{padding:'18px 40px',display:'flex',alignItems:'center',gap:'16px',borderBottom:'1px solid var(--border)',position:'sticky',top:0,background:'rgba(4,5,8,0.85)',backdropFilter:'blur(20px)',zIndex:100}}>
+        <div className="logo-icon" style={{fontSize:'16px'}}>⚡</div>
+        <span className="logo-text" style={{fontSize:'18px'}}>Solo AI</span>
+        <div style={{flex:1}}/>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate('login')}>Sign In</button>
+        <button className="btn btn-primary btn-sm" onClick={()=>onNavigate('login')}>Get Started Free</button>
+      </nav>
+
+      <section className="hero-section">
+        <div className="hero-bg"/>
+        <div className="hero-grid"/>
+        <div className="glow-orb" style={{width:'500px',height:'500px',background:'rgba(77,124,254,0.08)',top:'-100px',left:'50%',transform:'translateX(-50%)'}}/>
+
+        <div className="hero-tag animate-fadeUp">✦ Powered by Advanced AI</div>
+        <h1 className="hero-title animate-fadeUp" style={{animationDelay:'0.1s'}}>
+          Solo AI —<br/>
+          <span className="gradient-text">Smart Solutions</span><br/>
+          for Every Mind
+        </h1>
+        <p className="hero-desc animate-fadeUp" style={{animationDelay:'0.2s'}}>
+          Solo AI helps students and professionals learn smarter, analyze data faster, and improve productivity using advanced artificial intelligence tools.
+        </p>
+        <div className="hero-cta animate-fadeUp" style={{animationDelay:'0.3s'}}>
+          <button className="btn btn-primary btn-lg" onClick={()=>onNavigate('login')}>
+            ⚡ Start for Free
+          </button>
+          <button className="btn btn-secondary btn-lg" onClick={()=>onNavigate('dashboard')}>
+            🎯 View Demo
+          </button>
+        </div>
+        <div className="hero-stats animate-fadeUp" style={{animationDelay:'0.4s'}}>
+          {[["50K+","Active Users"],["1M+","AI Queries/Month"],["98%","Satisfaction Rate"],["4.9★","App Rating"]].map(([v,l])=>(
+            <div className="hero-stat" key={l}>
+              <div className="hero-stat-val">{v}</div>
+              <div className="hero-stat-label">{l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="section">
+        <div style={{marginBottom:'52px'}}>
+          <div className="section-tag">◈ Features</div>
+          <h2 className="section-title">Everything You Need,<br/>Powered by AI</h2>
+          <p className="section-sub">From studying to data analysis, Solo AI has the tools to transform your workflow and amplify your intelligence.</p>
+        </div>
+        <div className="grid-3">
+          {features.map(f=>(
+            <div className="feature-card" key={f.title}>
+              <div className="feature-icon" style={{background:f.color}}>
+                <span style={{color:f.iconColor}}>{f.icon}</span>
+              </div>
+              <div className="feature-title">{f.title}</div>
+              <div className="feature-desc">{f.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="section" style={{background:'var(--bg-deep)',maxWidth:'100%',padding:'70px 40px'}}>
+        <div style={{maxWidth:'1200px',margin:'0 auto'}}>
+          <div style={{marginBottom:'48px',textAlign:'center'}}>
+            <div className="section-tag" style={{justifyContent:'center'}}>◈ Testimonials</div>
+            <h2 className="section-title">Loved by Thousands</h2>
+          </div>
+          <div className="grid-3">
+            {testimonials.map(t=>(
+              <div className="testimonial-card" key={t.name}>
+                <div className="stars">{t.stars}</div>
+                <div className="testimonial-text">"{t.text}"</div>
+                <div className="testimonial-author">
+                  <div className="testimonial-avatar" style={{background:t.color}}>{t.avatar}</div>
+                  <div>
+                    <div className="testimonial-name">{t.name}</div>
+                    <div className="testimonial-role">{t.role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="section">
+        <div style={{textAlign:'center',marginBottom:'52px'}}>
+          <div className="section-tag" style={{justifyContent:'center'}}>◈ Pricing</div>
+          <h2 className="section-title">Simple, Transparent Pricing</h2>
+          <p className="section-sub" style={{margin:'0 auto'}}>Start free, upgrade when you're ready. No hidden fees.</p>
+        </div>
+        <div className="grid-3">
+          {plans.map(p=>(
+            <div className={`pricing-card ${p.featured?'featured':''}`} key={p.name}>
+              {p.featured && <div className="pricing-badge"><span className="badge badge-cyan">Most Popular</span></div>}
+              <div className="pricing-name">{p.name}</div>
+              <div className="pricing-price">{p.price}<span>{p.period}</span></div>
+              <div className="pricing-desc">{p.desc}</div>
+              <ul className="pricing-features">{p.features.map(f=><li key={f}>{f}</li>)}</ul>
+              <button className={`btn w-full ${p.featured?'btn-primary':'btn-secondary'}`} onClick={()=>onNavigate('login')}>{p.btn}</button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA Banner */}
+      <section style={{padding:'60px 40px',textAlign:'center',background:'linear-gradient(135deg,rgba(77,124,254,0.12),rgba(0,229,255,0.06))'}}>
+        <h2 className="section-title">Ready to Supercharge<br/>Your Productivity?</h2>
+        <p style={{color:'var(--text-secondary)',marginTop:'12px',marginBottom:'28px',fontSize:'16px'}}>Join 50,000+ users who are already learning and analyzing smarter with Solo AI.</p>
+        <button className="btn btn-primary btn-lg" onClick={()=>onNavigate('login')}>⚡ Start Free Today</button>
+      </section>
+
+      {/* Footer */}
+      <footer className="footer">
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+              <div className="logo-icon" style={{fontSize:'16px'}}>⚡</div>
+              <span className="logo-text">Solo AI</span>
+            </div>
+            <p>Smart AI solutions for learning and analytics. Built for the modern age.</p>
+          </div>
+          {[["Product",["Features","Pricing","Changelog","Roadmap"]],["Resources",["Documentation","API Docs","Blog","Tutorials"]],["Company",["About","Careers","Privacy","Terms"]]].map(([col,links])=>(
+            <div className="footer-col" key={col}>
+              <h4>{col}</h4>
+              {links.map(l=><a key={l}>{l}</a>)}
+            </div>
+          ))}
+        </div>
+        <div className="footer-bottom">
+          <p>© 2025 Solo AI. All rights reserved.</p>
+          <p>Made with ⚡ for learners and analysts worldwide</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ─── AUTH PAGE ────────────────────────────────────────────────────────────────
+function AuthPage({ onNavigate, showNotif }) {
+  const [mode, setMode] = useState('login');
+  const [form, setForm] = useState({ email:'', password:'', name:'' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!form.email || !form.password) return;
+    setLoading(true);
+    await new Promise(r=>setTimeout(r,1000));
+    setLoading(false);
+    showNotif({ icon:'✅', title:'Welcome to Solo AI!', desc:`Signed in as ${form.email}` });
+    onNavigate('dashboard');
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card animate-fadeUp">
+        <div className="auth-logo">
+          <div className="logo-icon" style={{fontSize:'16px'}}>⚡</div>
+          <span className="logo-text">Solo AI</span>
+        </div>
+        <h1 className="auth-title">{mode==='login'?'Welcome back':'Create account'}</h1>
+        <p className="auth-sub">{mode==='login'?'Sign in to your Solo AI workspace':'Join 50,000+ users using Solo AI'}</p>
+
+        <div style={{display:'flex',gap:'10px',marginBottom:'20px'}}>
+          {[['🔵','Google'],['⬛','GitHub']].map(([ic,name])=>(
+            <button key={name} className="social-btn" style={{flex:1}} onClick={handleSubmit}>
+              <span>{ic}</span> {name}
+            </button>
+          ))}
+        </div>
+        <div className="auth-divider">or continue with email</div>
+
+        {mode==='register' && (
+          <div className="input-group">
+            <div className="input-label">Full Name</div>
+            <input className="input" placeholder="Your full name" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} />
+          </div>
+        )}
+        <div className="input-group">
+          <div className="input-label">Email</div>
+          <input className="input" type="email" placeholder="you@example.com" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} />
+        </div>
+        <div className="input-group">
+          <div className="input-label">Password</div>
+          <input className="input" type="password" placeholder="••••••••" value={form.password} onChange={e=>setForm(f=>({...f,password:e.target.value}))} />
+        </div>
+
+        {mode==='login' && <div style={{textAlign:'right',marginBottom:'16px'}}><span style={{fontSize:'13px',color:'var(--accent-cyan)',cursor:'pointer'}}>Forgot password?</span></div>}
+
+        <button className="btn btn-primary w-full" onClick={handleSubmit} disabled={loading} style={{marginBottom:'16px'}}>
+          {loading ? <span className="animate-spin">⟳</span> : (mode==='login'?'Sign In →':'Create Account →')}
+        </button>
+
+        <p style={{textAlign:'center',fontSize:'13px',color:'var(--text-secondary)'}}>
+          {mode==='login'?'No account? ':'Have an account? '}
+          <span style={{color:'var(--accent-cyan)',cursor:'pointer',fontWeight:600}} onClick={()=>setMode(mode==='login'?'register':'login')}>
+            {mode==='login'?'Sign up free':'Sign in'}
+          </span>
+        </p>
+
+        <div className="sep"/>
+        <button className="btn btn-ghost w-full btn-sm" onClick={()=>onNavigate('landing')} style={{color:'var(--text-muted)',fontSize:'12px'}}>← Back to homepage</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+function Sidebar({ active, onNavigate, collapsed, onToggle }) {
+  const nav = [
+    { section:"Main", items:[
+      { id:'dashboard', icon:'⬡', label:'Dashboard' },
+      { id:'study', icon:'🎓', label:'Study Assistant', badge:'AI' },
+      { id:'data', icon:'📊', label:'Data Analysis', badge:'AI' },
+    ]},
+    { section:"Tools", items:[
+      { id:'quiz', icon:'❓', label:'Quiz Generator' },
+      { id:'reports', icon:'📄', label:'Reports' },
+    ]},
+    { section:"Account", items:[
+      { id:'settings', icon:'⚙', label:'Settings' },
+    ]},
+  ];
+
+  return (
+    <div className={`sidebar ${collapsed?'collapsed':''}`}>
+      <div className="sidebar-logo">
+        <div className="logo-icon" style={{fontSize:'16px'}}>⚡</div>
+        {!collapsed && <span className="logo-text">Solo AI</span>}
+      </div>
+
+      <div className="sidebar-nav">
+        {nav.map(section=>(
+          <div key={section.section}>
+            {!collapsed && <div className="nav-section-label">{section.section}</div>}
+            {section.items.map(item=>(
+              <div key={item.id} className={`nav-item ${active===item.id?'active':''}`} onClick={()=>onNavigate(item.id)} title={collapsed?item.label:''}>
+                <span className="nav-icon">{item.icon}</span>
+                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && item.badge && <span className="nav-badge">{item.badge}</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="sidebar-bottom">
+        {!collapsed && (
+          <div className="user-card">
+            <div className="avatar">U</div>
+            <div className="user-info">
+              <div className="user-name">Alex Johnson</div>
+              <div className="user-plan">Pro Plan</div>
+            </div>
+          </div>
+        )}
+        <div className="nav-item" onClick={onToggle} title={collapsed?'Expand':'Collapse'}>
+          <span className="nav-icon">{collapsed?'→':'←'}</span>
+          {!collapsed && <span>Collapse</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── TOPBAR ───────────────────────────────────────────────────────────────────
+function Topbar({ title, onNavigate, onSidebarToggle }) {
+  return (
+    <div className="topbar">
+      <button className="icon-btn" onClick={onSidebarToggle} style={{display:'flex',alignItems:'center',justifyContent:'center',fontSize:'18px'}}>☰</button>
+      <div className="topbar-title">{title}</div>
+      <div className="topbar-search">
+        <span style={{color:'var(--text-muted)'}}>🔍</span>
+        <input placeholder="Search anything..." />
+      </div>
+      <div className="relative">
+        <div className="icon-btn">🔔</div>
+        <div className="notif-dot"/>
+      </div>
+      <div className="avatar" style={{cursor:'pointer'}} onClick={()=>onNavigate('settings')}>U</div>
+    </div>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function Dashboard({ onNavigate }) {
+  const lineData = [
+    {name:'Mon',study:4,data:2},{name:'Tue',study:6,data:5},{name:'Wed',study:5,data:3},
+    {name:'Thu',study:8,data:7},{name:'Fri',study:7,data:6},{name:'Sat',study:10,data:9},{name:'Sun',study:9,data:8},
+  ];
+  const pieData = [
+    {name:'Study',value:45,color:'#4d7cfe'},{name:'Data',value:30,color:'#00e5ff'},
+    {name:'Reports',value:15,color:'#7c4dff'},{name:'Other',value:10,color:'#00e676'},
+  ];
+
+  const stats = [
+    { icon:'🎓', color:'rgba(0,229,255,0.12)', icolor:'var(--accent-cyan)', val:'247', label:'Study Sessions', change:'+12%', up:true },
+    { icon:'📊', color:'rgba(77,124,254,0.12)', icolor:'var(--accent-blue)', val:'38', label:'Datasets Analyzed', change:'+8%', up:true },
+    { icon:'📄', color:'rgba(124,77,255,0.12)', icolor:'var(--accent-violet)', val:'91', label:'Docs Summarized', change:'+24%', up:true },
+    { icon:'💡', color:'rgba(0,230,118,0.12)', icolor:'var(--accent-green)', val:'1.2K', label:'AI Insights', change:'+18%', up:true },
+  ];
+
+  const recent = [
+    { type:'study', icon:'🎓', title:'Calculus — Derivatives', time:'2h ago', badge:'Study', bc:'badge-blue' },
+    { type:'data', icon:'📊', title:'Sales Q3 Analysis.csv', time:'5h ago', badge:'Data', bc:'badge-cyan' },
+    { type:'quiz', icon:'❓', title:'Biology Chapter 5 Quiz', time:'Yesterday', badge:'Quiz', bc:'badge-green' },
+    { type:'doc', icon:'📄', title:'Research Paper Summary', time:'2 days ago', badge:'Doc', bc:'badge-violet' },
+  ];
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="page-title">Good morning, Alex 👋</h1>
+            <p className="page-subtitle">Here's your Solo AI activity overview</p>
+          </div>
+          <div className="flex gap-2">
+            <button className="btn btn-secondary btn-sm" onClick={()=>onNavigate('data')}>📊 Analyze Data</button>
+            <button className="btn btn-primary btn-sm" onClick={()=>onNavigate('study')}>⚡ Ask AI</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid-4 mb-6">
+        {stats.map(s=>(
+          <div className="card stat-card" key={s.label}>
+            <div className="stat-icon" style={{background:s.color}}>
+              <span style={{color:s.icolor}}>{s.icon}</span>
+            </div>
+            <div className="stat-value">{s.val}</div>
+            <div className="stat-label">{s.label}</div>
+            <div className={`stat-change ${s.up?'up':'down'}`}>{s.change} {s.up?'↑':'↓'} <span style={{color:'var(--text-muted)',fontWeight:400}}>vs last week</span></div>
+          </div>
+        ))}
+      </div>
+
+      {/* Charts */}
+      <div className="grid-2 mb-6">
+        <div className="card">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="font-bold font-syne">Weekly Activity</div>
+              <div className="text-sm text-secondary">Sessions per day</div>
+            </div>
+            <span className="badge badge-blue">7 days</span>
+          </div>
+          <div className="chart-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={lineData}>
+                <defs>
+                  <linearGradient id="studyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#4d7cfe" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#4d7cfe" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="dataGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00e5ff" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#00e5ff" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
+                <XAxis dataKey="name" stroke="#4a5568" tick={{fontSize:12}}/>
+                <YAxis stroke="#4a5568" tick={{fontSize:12}}/>
+                <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+                <Area type="monotone" dataKey="study" stroke="#4d7cfe" fill="url(#studyGrad)" strokeWidth={2} name="Study"/>
+                <Area type="monotone" dataKey="data" stroke="#00e5ff" fill="url(#dataGrad)" strokeWidth={2} name="Data"/>
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="font-bold font-syne">Usage Distribution</div>
+              <div className="text-sm text-secondary">By feature type</div>
+            </div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:'20px'}}>
+            <div style={{height:'220px',flex:'0 0 180px'}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+                    {pieData.map((e,i)=><Cell key={i} fill={e.color}/>)}
+                  </Pie>
+                  <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{flex:1,display:'flex',flexDirection:'column',gap:'10px'}}>
+              {pieData.map(d=>(
+                <div key={d.name} style={{display:'flex',alignItems:'center',gap:'10px'}}>
+                  <div style={{width:'10px',height:'10px',borderRadius:'50%',background:d.color,flexShrink:0}}/>
+                  <span style={{fontSize:'13px',flex:1}}>{d.name}</span>
+                  <span style={{fontSize:'13px',fontWeight:700}}>{d.value}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent + Quick Actions */}
+      <div className="grid-2">
+        <div className="card">
+          <div className="font-bold font-syne mb-4">Recent Activity</div>
+          <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
+            {recent.map(item=>(
+              <div key={item.title} className="flex items-center gap-3" style={{padding:'10px',background:'var(--bg-surface)',borderRadius:'var(--radius-sm)',cursor:'pointer',transition:'var(--transition)'}}
+                onMouseEnter={e=>e.currentTarget.style.background='var(--bg-hover)'} onMouseLeave={e=>e.currentTarget.style.background='var(--bg-surface)'}>
+                <div style={{width:'36px',height:'36px',background:'var(--bg-card)',borderRadius:'var(--radius-sm)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'18px',flexShrink:0}}>{item.icon}</div>
+                <div style={{flex:1,overflow:'hidden'}}>
+                  <div className="truncate" style={{fontSize:'13px',fontWeight:500}}>{item.title}</div>
+                  <div style={{fontSize:'11px',color:'var(--text-muted)'}}>{item.time}</div>
+                </div>
+                <span className={`badge ${item.bc}`}>{item.badge}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="font-bold font-syne mb-4">Quick Actions</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginBottom:'16px'}}>
+            {[
+              { icon:'🎓', label:'Ask a Question', action:'study', color:'var(--accent-blue)' },
+              { icon:'📊', label:'Upload Dataset', action:'data', color:'var(--accent-cyan)' },
+              { icon:'❓', label:'Generate Quiz', action:'quiz', color:'var(--accent-violet)' },
+              { icon:'📄', label:'Summarize PDF', action:'study', color:'var(--accent-green)' },
+            ].map(a=>(
+              <div key={a.label} onClick={()=>onNavigate(a.action)}
+                style={{padding:'14px',background:'var(--bg-surface)',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',cursor:'pointer',transition:'var(--transition)',textAlign:'center'}}
+                onMouseEnter={e=>{e.currentTarget.style.borderColor=a.color;e.currentTarget.style.background='var(--bg-hover)';}}
+                onMouseLeave={e=>{e.currentTarget.style.borderColor='var(--border)';e.currentTarget.style.background='var(--bg-surface)';}}>
+                <div style={{fontSize:'22px',marginBottom:'6px'}}>{a.icon}</div>
+                <div style={{fontSize:'12px',fontWeight:600}}>{a.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="insight-card">
+            <div className="insight-label">💡 AI Tip of the Day</div>
+            <div className="insight-text">Try using the Quiz Generator after studying a topic — research shows self-testing improves retention by up to 50%.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── STUDY ASSISTANT ──────────────────────────────────────────────────────────
+function StudyAssistant({ showNotif }) {
+  const [messages, setMessages] = useState([
+    { role:'assistant', content:"Hi! I'm your Solo AI Study Assistant 🎓\n\nI can help you with:\n• **Explaining concepts** in simple terms\n• **Solving homework** step by step\n• **Generating quizzes** to test knowledge\n• **Summarizing** topics and documents\n\nWhat would you like to learn today?" }
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('chat');
+  const messagesEndRef = useRef(null);
+
+  useEffect(()=>{ messagesEndRef.current?.scrollIntoView({behavior:'smooth'}); }, [messages]);
+
+  const send = async () => {
+    if (!input.trim() || loading) return;
+    const userMsg = input.trim();
+    setInput('');
+    setMessages(m=>[...m,{role:'user',content:userMsg}]);
+    setLoading(true);
+    try {
+      const history = messages.map(m=>({role:m.role,content:m.content}));
+      history.push({role:'user',content:userMsg});
+      const reply = await askClaude(history, "You are an expert AI study assistant. Explain things clearly and simply for students. Use bullet points, numbered lists, and clear structure. When solving problems, show step-by-step solutions. Be encouraging and educational.");
+      setMessages(m=>[...m,{role:'assistant',content:reply}]);
+    } catch(e) {
+      setMessages(m=>[...m,{role:'assistant',content:'Sorry, I had trouble connecting. Please try again!'}]);
+    }
+    setLoading(false);
+  };
+
+  const quickPrompts = [
+    "Explain photosynthesis simply",
+    "What is machine learning?",
+    "Help me with quadratic equations",
+    "Summarize World War 2",
+    "Explain Newton's laws",
+    "What is the Pythagorean theorem?",
+  ];
+
+  const formatMsg = (text) => {
+    return text.split('\n').map((line, i) => (
+      <span key={i}>{line.replace(/\*\*(.*?)\*\*/g, '$1')}<br/></span>
+    ));
+  };
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="page-title">Study Assistant</h1>
+            <p className="page-subtitle">AI-powered learning, explanations, and homework help</p>
+          </div>
+          <div className="tabs">
+            {['chat','quiz','flashcards'].map(t=>(
+              <div key={t} className={`tab ${activeTab===t?'active':''}`} onClick={()=>setActiveTab(t)} style={{textTransform:'capitalize'}}>{t==='chat'?'💬 Chat':t==='quiz'?'❓ Quiz':'🃏 Flashcards'}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {activeTab==='chat' && (
+        <div className="card" style={{height:'calc(100vh - 200px)',display:'flex',flexDirection:'column'}}>
+          {/* Quick prompts */}
+          <div style={{padding:'12px 0',borderBottom:'1px solid var(--border)',display:'flex',flexWrap:'wrap',gap:'6px'}}>
+            {quickPrompts.map(p=>(
+              <span key={p} className="tag" onClick={()=>{setInput(p);}}>{p}</span>
+            ))}
+          </div>
+          {/* Messages */}
+          <div className="chat-messages" style={{flex:1,overflowY:'auto',padding:'16px 0'}}>
+            {messages.map((m,i)=>(
+              <div key={i} className={`chat-message ${m.role==='user'?'user':''}`}>
+                <div className={`chat-avatar ${m.role==='assistant'?'ai':'user'}`}>{m.role==='assistant'?'⚡':'U'}</div>
+                <div className={`chat-bubble ${m.role==='assistant'?'ai':'user'}`}>{formatMsg(m.content)}</div>
+              </div>
+            ))}
+            {loading && (
+              <div className="chat-message">
+                <div className="chat-avatar ai">⚡</div>
+                <div className="chat-bubble ai">
+                  <div className="typing-dots">
+                    <div className="typing-dot"/>
+                    <div className="typing-dot"/>
+                    <div className="typing-dot"/>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef}/>
+          </div>
+          {/* Input */}
+          <div className="chat-input-area">
+            <textarea className="chat-input" rows={1} placeholder="Ask me anything about your studies..." value={input}
+              onChange={e=>setInput(e.target.value)}
+              onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}}
+            />
+            <button className="btn btn-secondary btn-sm btn-icon" title="Voice input" style={{flexShrink:0}}>🎤</button>
+            <button className="btn btn-primary btn-sm" onClick={send} disabled={loading||!input.trim()} style={{flexShrink:0}}>
+              {loading?<span className="animate-spin" style={{fontSize:'14px'}}>⟳</span>:'Send →'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab==='quiz' && <QuizPanel showNotif={showNotif}/>}
+      {activeTab==='flashcards' && <FlashcardsPanel/>}
+    </div>
+  );
+}
+
+// ─── QUIZ PANEL ───────────────────────────────────────────────────────────────
+function QuizPanel({ showNotif }) {
+  const [topic, setTopic] = useState('');
+  const [level, setLevel] = useState('intermediate');
+  const [quiz, setQuiz] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const generate = async () => {
+    if (!topic.trim()) return;
+    setLoading(true); setQuiz(null); setAnswers({}); setSubmitted(false);
+    try {
+      const prompt = `Generate a quiz with exactly 5 multiple-choice questions about: "${topic}" at ${level} level.
+Format as JSON only (no markdown): {"questions":[{"q":"question","options":["A) opt1","B) opt2","C) opt3","D) opt4"],"answer":"A"},...]}`;
+      const raw = await askClaude([{role:'user',content:prompt}], "Return only valid JSON, no other text, no markdown code blocks.");
+      const clean = raw.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(clean);
+      setQuiz(parsed.questions);
+      showNotif({icon:'❓',title:'Quiz Ready!',desc:`${parsed.questions.length} questions on ${topic}`});
+    } catch(e) {
+      showNotif({icon:'❌',title:'Error',desc:'Could not generate quiz. Try again.'});
+    }
+    setLoading(false);
+  };
+
+  const score = quiz && submitted ? quiz.reduce((acc,q,i)=>acc+(answers[i]===q.answer[0]?1:0),0) : 0;
+
+  return (
+    <div style={{maxWidth:'700px'}}>
+      <div className="card mb-4">
+        <div className="font-bold font-syne mb-3">Generate AI Quiz</div>
+        <div className="grid-2 mb-3">
+          <div className="input-group" style={{marginBottom:0}}>
+            <div className="input-label">Topic</div>
+            <input className="input" placeholder="e.g. Photosynthesis, World War 2..." value={topic} onChange={e=>setTopic(e.target.value)} onKeyDown={e=>e.key==='Enter'&&generate()} />
+          </div>
+          <div className="input-group" style={{marginBottom:0}}>
+            <div className="input-label">Difficulty</div>
+            <select className="input" value={level} onChange={e=>setLevel(e.target.value)}>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <button className="btn btn-primary" onClick={generate} disabled={loading||!topic.trim()}>
+          {loading ? <><span className="animate-spin">⟳</span> Generating...</> : '⚡ Generate Quiz'}
+        </button>
+      </div>
+
+      {quiz && (
+        <div className="card">
+          <div className="flex items-center justify-between mb-4">
+            <div className="font-bold font-syne">Quiz: {topic}</div>
+            {submitted && <span className={`badge ${score>=4?'badge-green':score>=3?'badge-amber':'badge-cyan'}`}>{score}/{quiz.length} correct</span>}
+          </div>
+          {quiz.map((q,i)=>(
+            <div key={i} style={{marginBottom:'20px',padding:'16px',background:'var(--bg-surface)',borderRadius:'var(--radius-sm)',border:'1px solid var(--border)'}}>
+              <div style={{fontWeight:600,marginBottom:'12px',fontSize:'14px'}}>Q{i+1}. {q.q}</div>
+              <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
+                {q.options.map((opt,j)=>{
+                  const letter = opt[0];
+                  const isSelected = answers[i]===letter;
+                  const isCorrect = submitted && letter===q.answer[0];
+                  const isWrong = submitted && isSelected && !isCorrect;
+                  return (
+                    <div key={j} onClick={()=>!submitted&&setAnswers(a=>({...a,[i]:letter}))}
+                      style={{
+                        padding:'10px 14px', borderRadius:'var(--radius-sm)', cursor:submitted?'default':'pointer',
+                        fontSize:'13px', transition:'var(--transition)',
+                        background: isCorrect?'rgba(0,230,118,0.12)':isWrong?'rgba(255,77,109,0.12)':isSelected?'rgba(77,124,254,0.15)':'var(--bg-card)',
+                        border: `1px solid ${isCorrect?'var(--accent-green)':isWrong?'var(--accent-rose)':isSelected?'var(--accent-blue)':'var(--border)'}`,
+                      }}>
+                      {opt} {isCorrect&&' ✓'} {isWrong&&' ✗'}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {!submitted
+            ? <button className="btn btn-primary" onClick={()=>setSubmitted(true)} disabled={Object.keys(answers).length<quiz.length}>Submit Answers</button>
+            : <button className="btn btn-secondary" onClick={()=>{setQuiz(null);setAnswers({});setSubmitted(false);}}>Try Another Quiz</button>
+          }
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── FLASHCARDS PANEL ─────────────────────────────────────────────────────────
+function FlashcardsPanel() {
+  const [topic, setTopic] = useState('');
+  const [cards, setCards] = useState(null);
+  const [current, setCurrent] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const generate = async () => {
+    if (!topic.trim()) return;
+    setLoading(true); setCards(null); setCurrent(0); setFlipped(false);
+    try {
+      const prompt = `Create 6 flashcards about "${topic}". Return JSON only: {"cards":[{"front":"question/term","back":"answer/definition"},...]}`;
+      const raw = await askClaude([{role:'user',content:prompt}], "Return only valid JSON, no markdown.");
+      const clean = raw.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(clean);
+      setCards(parsed.cards);
+    } catch(e) { setCards([]); }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{maxWidth:'600px'}}>
+      <div className="card mb-4">
+        <div className="font-bold font-syne mb-3">Generate Flashcards</div>
+        <div className="flex gap-3">
+          <input className="input flex-1" placeholder="Topic (e.g. French Revolution...)" value={topic} onChange={e=>setTopic(e.target.value)} onKeyDown={e=>e.key==='Enter'&&generate()} />
+          <button className="btn btn-primary" onClick={generate} disabled={loading||!topic.trim()} style={{flexShrink:0}}>
+            {loading?<span className="animate-spin">⟳</span>:'⚡ Generate'}
+          </button>
+        </div>
+      </div>
+      {cards && cards.length > 0 && (
+        <div className="card" style={{textAlign:'center'}}>
+          <div className="text-secondary text-sm mb-3">{current+1} / {cards.length}</div>
+          <div onClick={()=>setFlipped(f=>!f)} style={{
+            minHeight:'180px', background:flipped?'linear-gradient(135deg,rgba(77,124,254,0.15),rgba(0,229,255,0.08))':'var(--bg-surface)',
+            border:`1px solid ${flipped?'var(--accent-blue)':'var(--border)'}`,
+            borderRadius:'var(--radius)', padding:'28px', cursor:'pointer',
+            display:'flex', alignItems:'center', justifyContent:'center',
+            transition:'var(--transition)', marginBottom:'20px'
+          }}>
+            <div>
+              <div className="text-xs text-muted mb-2">{flipped?'ANSWER':'QUESTION'}</div>
+              <div style={{fontSize:'16px',fontWeight:500,lineHeight:1.6}}>{flipped?cards[current].back:cards[current].front}</div>
+              {!flipped && <div className="text-xs text-muted mt-3">Click to reveal answer</div>}
+            </div>
+          </div>
+          <div className="flex gap-3 justify-between">
+            <button className="btn btn-secondary" onClick={()=>{setCurrent(c=>Math.max(0,c-1));setFlipped(false);}}>← Previous</button>
+            <button className="btn btn-secondary btn-sm" onClick={()=>setFlipped(f=>!f)}>🔄 Flip</button>
+            <button className="btn btn-primary" onClick={()=>{setCurrent(c=>Math.min(cards.length-1,c+1));setFlipped(false);}}>Next →</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── DATA ANALYSIS ────────────────────────────────────────────────────────────
+function DataAnalysis({ showNotif }) {
+  const [data, setData] = useState(null);
+  const [headers, setHeaders] = useState([]);
+  const [insights, setInsights] = useState('');
+  const [chartType, setChartType] = useState('bar');
+  const [xAxis, setXAxis] = useState('');
+  const [yAxis, setYAxis] = useState('');
+  const [loadingInsights, setLoadingInsights] = useState(false);
+  const [fileName, setFileName] = useState('');
+  const [activeTab, setActiveTab] = useState('overview');
+  const fileRef = useRef();
+
+  // Demo dataset
+  const loadDemo = () => {
+    const demo = [
+      {Month:'Jan',Sales:4200,Expenses:2800,Profit:1400,Units:120},
+      {Month:'Feb',Sales:5100,Expenses:3100,Profit:2000,Units:145},
+      {Month:'Mar',Sales:4700,Expenses:2900,Profit:1800,Units:132},
+      {Month:'Apr',Sales:6200,Expenses:3400,Profit:2800,Units:178},
+      {Month:'May',Sales:7100,Expenses:3800,Profit:3300,Units:204},
+      {Month:'Jun',Sales:8400,Expenses:4100,Profit:4300,Units:241},
+    ];
+    setData(demo);
+    setHeaders(Object.keys(demo[0]));
+    setXAxis('Month'); setYAxis('Sales');
+    setFileName('Demo Sales Data.csv');
+    showNotif({icon:'📊',title:'Demo loaded!',desc:'6 months of sales data'});
+  };
+
+  const handleFile = (file) => {
+    if (!file) return;
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const parsed = Papa.parse(e.target.result, {header:true,skipEmptyLines:true,dynamicTyping:true});
+      if (parsed.data.length > 0) {
+        setData(parsed.data.slice(0,100));
+        const hdrs = parsed.meta.fields;
+        setHeaders(hdrs);
+        setXAxis(hdrs[0]);
+        setYAxis(hdrs[1] || hdrs[0]);
+        showNotif({icon:'✅',title:'File loaded!',desc:`${parsed.data.length} rows · ${hdrs.length} columns`});
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const getInsights = async () => {
+    if (!data) return;
+    setLoadingInsights(true);
+    const summary = JSON.stringify(data.slice(0,10));
+    const prompt = `Analyze this dataset and provide 4 key insights. Data sample: ${summary}
+    Return JSON: {"insights":[{"title":"Insight title","description":"2-sentence explanation","type":"trend|anomaly|correlation|recommendation"},...]}`;
+    try {
+      const raw = await askClaude([{role:'user',content:prompt}], "You are a data analyst. Return only valid JSON.");
+      const clean = raw.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(clean);
+      setInsights(parsed.insights);
+    } catch(e) {
+      setInsights([{title:'Analysis Error',description:'Could not analyze data. Try again.',type:'recommendation'}]);
+    }
+    setLoadingInsights(false);
+  };
+
+  const numHeaders = headers.filter(h=>data&&typeof data[0][h]==='number');
+
+  const chartColors = ['#4d7cfe','#00e5ff','#7c4dff','#00e676','#ffab40','#ff4d6d'];
+
+  const renderChart = () => {
+    if (!data || !xAxis || !yAxis) return null;
+    const chartData = data.slice(0,20);
+    if (chartType==='bar') return (
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={chartData}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
+          <XAxis dataKey={xAxis} stroke="#4a5568" tick={{fontSize:11}} angle={-30} textAnchor="end" height={50}/>
+          <YAxis stroke="#4a5568" tick={{fontSize:11}}/>
+          <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+          <Bar dataKey={yAxis} fill="var(--accent-blue)" radius={[4,4,0,0]}/>
+        </BarChart>
+      </ResponsiveContainer>
+    );
+    if (chartType==='line') return (
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
+          <XAxis dataKey={xAxis} stroke="#4a5568" tick={{fontSize:11}}/>
+          <YAxis stroke="#4a5568" tick={{fontSize:11}}/>
+          <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+          <Line type="monotone" dataKey={yAxis} stroke="var(--accent-cyan)" strokeWidth={2} dot={{fill:'var(--accent-cyan)',r:4}}/>
+        </LineChart>
+      </ResponsiveContainer>
+    );
+    if (chartType==='area') return (
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={chartData}>
+          <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#4d7cfe" stopOpacity={0.4}/><stop offset="95%" stopColor="#4d7cfe" stopOpacity={0}/></linearGradient></defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
+          <XAxis dataKey={xAxis} stroke="#4a5568" tick={{fontSize:11}}/>
+          <YAxis stroke="#4a5568" tick={{fontSize:11}}/>
+          <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+          <Area type="monotone" dataKey={yAxis} stroke="var(--accent-blue)" fill="url(#areaFill)" strokeWidth={2}/>
+        </AreaChart>
+      </ResponsiveContainer>
+    );
+    // multi-line
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
+          <XAxis dataKey={xAxis} stroke="#4a5568" tick={{fontSize:11}}/>
+          <YAxis stroke="#4a5568" tick={{fontSize:11}}/>
+          <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'12px'}}/>
+          <Legend wrapperStyle={{fontSize:'12px'}}/>
+          {numHeaders.map((h,i)=><Line key={h} type="monotone" dataKey={h} stroke={chartColors[i%chartColors.length]} strokeWidth={2} dot={false}/>)}
+        </LineChart>
+      </ResponsiveContainer>
+    );
+  };
+
+  if (!data) return (
+    <div className="page">
+      <div className="page-header">
+        <h1 className="page-title">Data Analysis</h1>
+        <p className="page-subtitle">Upload CSV/Excel files for AI-powered insights and visualizations</p>
+      </div>
+      <div style={{maxWidth:'640px',margin:'0 auto'}}>
+        <div className="upload-zone" onClick={()=>fileRef.current.click()}
+          onDragOver={e=>{e.preventDefault();e.currentTarget.classList.add('dragover');}}
+          onDragLeave={e=>e.currentTarget.classList.remove('dragover')}
+          onDrop={e=>{e.preventDefault();e.currentTarget.classList.remove('dragover');handleFile(e.dataTransfer.files[0]);}}>
+          <div className="upload-icon animate-float">📂</div>
+          <div className="upload-title">Drop your CSV or Excel file here</div>
+          <div className="upload-sub">or click to browse · Supports .csv, .xlsx, .xls</div>
+          <button className="btn btn-primary mt-4" style={{pointerEvents:'none'}}>Browse Files</button>
+        </div>
+        <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" style={{display:'none'}} onChange={e=>handleFile(e.target.files[0])}/>
+        <div style={{textAlign:'center',margin:'20px 0',color:'var(--text-muted)'}}>— or —</div>
+        <button className="btn btn-secondary w-full" onClick={loadDemo}>📊 Load Demo Dataset (Sales Data)</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="page-title">Data Analysis</h1>
+            <p className="page-subtitle">
+              <span className="badge badge-cyan" style={{marginRight:'8px'}}>📄 {fileName}</span>
+              {data.length} rows · {headers.length} columns
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button className="btn btn-secondary btn-sm" onClick={()=>{setData(null);setInsights('');setFileName('');}}>↩ New File</button>
+            <button className="btn btn-primary btn-sm" onClick={getInsights} disabled={loadingInsights}>
+              {loadingInsights?<><span className="animate-spin">⟳</span> Analyzing...</>:'⚡ AI Insights'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs mb-4" style={{width:'fit-content'}}>
+        {[['overview','📈 Overview'],['table','📋 Table'],['insights','💡 Insights']].map(([id,label])=>(
+          <div key={id} className={`tab ${activeTab===id?'active':''}`} onClick={()=>setActiveTab(id)}>{label}</div>
+        ))}
+      </div>
+
+      {activeTab==='overview' && (
+        <>
+          {/* Stats */}
+          <div className="grid-4 mb-4">
+            {[
+              {label:'Total Rows',val:data.length,icon:'📋'},
+              {label:'Columns',val:headers.length,icon:'🗂'},
+              {label:'Numeric Cols',val:numHeaders.length,icon:'🔢'},
+              {label:'File Size',val:'~'+(Math.round(data.length*headers.length*0.01))+'KB',icon:'💾'},
+            ].map(s=>(
+              <div className="card" key={s.label} style={{display:'flex',alignItems:'center',gap:'14px',padding:'16px'}}>
+                <div style={{fontSize:'24px'}}>{s.icon}</div>
+                <div>
+                  <div style={{fontFamily:'Syne,sans-serif',fontWeight:800,fontSize:'22px'}}>{s.val}</div>
+                  <div style={{fontSize:'12px',color:'var(--text-secondary)'}}>{s.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Chart controls */}
+          <div className="card mb-4">
+            <div className="flex items-center gap-3 flex-wrap mb-4">
+              <span className="font-bold font-syne">Visualization</span>
+              <div className="flex gap-2" style={{marginLeft:'auto'}}>
+                {[['bar','📊'],['line','📈'],['area','🏔'],['multi','🔀']].map(([t,i])=>(
+                  <button key={t} className={`btn btn-sm ${chartType===t?'btn-primary':'btn-secondary'}`} onClick={()=>setChartType(t)}>{i} {t.charAt(0).toUpperCase()+t.slice(1)}</button>
+                ))}
+              </div>
+            </div>
+            {chartType!=='multi' && (
+              <div className="grid-2 mb-4" style={{maxWidth:'400px'}}>
+                <div>
+                  <div className="input-label">X Axis</div>
+                  <select className="input" value={xAxis} onChange={e=>setXAxis(e.target.value)}>
+                    {headers.map(h=><option key={h}>{h}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <div className="input-label">Y Axis</div>
+                  <select className="input" value={yAxis} onChange={e=>setYAxis(e.target.value)}>
+                    {numHeaders.map(h=><option key={h}>{h}</option>)}
+                  </select>
+                </div>
+              </div>
+            )}
+            <div style={{height:'300px'}}>{renderChart()}</div>
+          </div>
+        </>
+      )}
+
+      {activeTab==='table' && (
+        <div className="card scroll-x">
+          <table className="data-table">
+            <thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {data.slice(0,20).map((row,i)=>(
+                <tr key={i}>{headers.map(h=><td key={h}>{String(row[h]??'—').slice(0,40)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          {data.length > 20 && <div className="text-muted text-sm mt-3">Showing 20 of {data.length} rows</div>}
+        </div>
+      )}
+
+      {activeTab==='insights' && (
+        <div>
+          {!insights && !loadingInsights && (
+            <div className="card" style={{textAlign:'center',padding:'40px'}}>
+              <div style={{fontSize:'40px',marginBottom:'16px'}}>💡</div>
+              <div className="font-bold font-syne" style={{fontSize:'18px',marginBottom:'8px'}}>AI-Powered Insights</div>
+              <div className="text-secondary mb-4">Let our AI analyze your data and surface key trends, anomalies, and recommendations.</div>
+              <button className="btn btn-primary" onClick={getInsights}>⚡ Generate AI Insights</button>
+            </div>
+          )}
+          {loadingInsights && (
+            <div className="card" style={{textAlign:'center',padding:'40px'}}>
+              <span className="animate-spin" style={{fontSize:'32px',display:'block',marginBottom:'16px'}}>⟳</span>
+              <div className="font-bold font-syne">Analyzing your data...</div>
+              <div className="text-secondary mt-2">This takes a moment</div>
+            </div>
+          )}
+          {insights && !loadingInsights && (
+            <div style={{display:'flex',flexDirection:'column',gap:'14px'}}>
+              {insights.map((ins,i)=>{
+                const typeColor = {trend:'var(--accent-blue)',anomaly:'var(--accent-rose)',correlation:'var(--accent-violet)',recommendation:'var(--accent-green)'}[ins.type]||'var(--accent-cyan)';
+                return (
+                  <div key={i} className="card" style={{borderLeft:`3px solid ${typeColor}`}}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="badge" style={{background:`${typeColor}18`,color:typeColor,border:`1px solid ${typeColor}30`}}>{ins.type||'insight'}</span>
+                      <div className="font-bold">{ins.title}</div>
+                    </div>
+                    <div className="text-secondary" style={{fontSize:'14px',lineHeight:1.65}}>{ins.description}</div>
+                  </div>
+                );
+              })}
+              <button className="btn btn-secondary" onClick={getInsights}>🔄 Refresh Insights</button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── QUIZ PAGE ────────────────────────────────────────────────────────────────
+function QuizPage({ showNotif }) {
+  return (
+    <div className="page">
+      <div className="page-header">
+        <h1 className="page-title">Quiz Generator</h1>
+        <p className="page-subtitle">AI-powered quizzes for any topic</p>
+      </div>
+      <QuizPanel showNotif={showNotif}/>
+    </div>
+  );
+}
+
+// ─── REPORTS ──────────────────────────────────────────────────────────────────
+function ReportsPage({ showNotif }) {
+  const reports = [
+    { name:'Q3 Sales Analysis', date:'Nov 15, 2025', size:'2.4 MB', type:'Data', status:'Ready', icon:'📊' },
+    { name:'Study Progress — Biology', date:'Nov 12, 2025', size:'1.1 MB', type:'Study', status:'Ready', icon:'🎓' },
+    { name:'Student Performance Report', date:'Nov 8, 2025', size:'3.2 MB', type:'Data', status:'Ready', icon:'📈' },
+    { name:'Weekly AI Summary', date:'Nov 5, 2025', size:'0.8 MB', type:'Summary', status:'Ready', icon:'📄' },
+  ];
+  return (
+    <div className="page">
+      <div className="page-header">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="page-title">Reports</h1>
+            <p className="page-subtitle">Download and manage your AI-generated reports</p>
+          </div>
+          <button className="btn btn-primary btn-sm" onClick={()=>showNotif({icon:'📄',title:'Report generated!',desc:'Your report is ready to download.'})}>
+            + New Report
+          </button>
+        </div>
+      </div>
+      <div className="card">
+        <div className="scroll-x">
+          <table className="data-table" style={{minWidth:'600px'}}>
+            <thead>
+              <tr>
+                <th>Report Name</th><th>Date</th><th>Size</th><th>Type</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.map(r=>(
+                <tr key={r.name}>
+                  <td><div className="flex items-center gap-2"><span style={{fontSize:'18px'}}>{r.icon}</span><span>{r.name}</span></div></td>
+                  <td><span className="text-secondary text-sm">{r.date}</span></td>
+                  <td><span className="text-secondary text-sm">{r.size}</span></td>
+                  <td><span className="badge badge-cyan">{r.type}</span></td>
+                  <td><span className="badge badge-green">{r.status}</span></td>
+                  <td>
+                    <button className="btn btn-secondary btn-sm" onClick={()=>showNotif({icon:'⬇',title:'Downloading...',desc:`${r.name}`})}>
+                      ⬇ Download
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function SettingsPage({ showNotif }) {
+  const [settings, setSettings] = useState({
+    notifications:true, darkMode:true, voiceInput:false, autoSave:true, aiModel:'claude-sonnet-4-20250514'
+  });
+  const toggle = (key) => setSettings(s=>({...s,[key]:!s[key]}));
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <h1 className="page-title">Settings</h1>
+        <p className="page-subtitle">Manage your account and preferences</p>
+      </div>
+
+      <div className="grid-2" style={{maxWidth:'900px'}}>
+        {/* Profile */}
+        <div className="card">
+          <div className="font-bold font-syne mb-4">Profile</div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="avatar" style={{width:'56px',height:'56px',fontSize:'20px'}}>A</div>
+            <div>
+              <div className="font-bold">Alex Johnson</div>
+              <div className="text-secondary text-sm">alex@example.com</div>
+              <span className="badge badge-cyan mt-1">Pro Plan</span>
+            </div>
+          </div>
+          <div className="input-group"><div className="input-label">Display Name</div><input className="input" defaultValue="Alex Johnson"/></div>
+          <div className="input-group"><div className="input-label">Email</div><input className="input" type="email" defaultValue="alex@example.com"/></div>
+          <button className="btn btn-primary btn-sm" onClick={()=>showNotif({icon:'✅',title:'Profile updated!',desc:'Your changes have been saved.'})}>Save Changes</button>
+        </div>
+
+        {/* Preferences */}
+        <div className="card">
+          <div className="font-bold font-syne mb-4">Preferences</div>
+          {[
+            ['notifications','Push Notifications','Get alerts about new features'],
+            ['darkMode','Dark Mode','Use dark theme (recommended)'],
+            ['voiceInput','Voice Input','Enable microphone for voice queries'],
+            ['autoSave','Auto-save','Automatically save your work'],
+          ].map(([key,label,desc])=>(
+            <div key={key} className="flex items-center justify-between mb-4">
+              <div>
+                <div style={{fontSize:'14px',fontWeight:500}}>{label}</div>
+                <div className="text-secondary text-sm">{desc}</div>
+              </div>
+              <div className={`toggle ${settings[key]?'on':''}`} onClick={()=>toggle(key)}/>
+            </div>
+          ))}
+        </div>
+
+        {/* AI Settings */}
+        <div className="card">
+          <div className="font-bold font-syne mb-4">AI Configuration</div>
+          <div className="input-group">
+            <div className="input-label">AI Model</div>
+            <select className="input" value={settings.aiModel} onChange={e=>setSettings(s=>({...s,aiModel:e.target.value}))}>
+              <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Recommended)</option>
+              <option value="claude-opus-4-5">Claude Opus 4.5 (Most Powerful)</option>
+              <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (Fastest)</option>
+            </select>
+          </div>
+          <div className="insight-card mt-3">
+            <div className="insight-label">Current Model</div>
+            <div className="insight-text">{settings.aiModel} — Balanced performance and speed, ideal for study and data analysis tasks.</div>
+          </div>
+        </div>
+
+        {/* Usage */}
+        <div className="card">
+          <div className="font-bold font-syne mb-4">Plan & Usage</div>
+          <div style={{marginBottom:'16px'}}>
+            <div className="flex justify-between mb-1">
+              <span className="text-sm">AI Messages</span><span className="text-sm text-secondary">847 / ∞</span>
+            </div>
+            <div className="progress-bar"><div className="progress-fill" style={{width:'100%',background:'var(--accent-cyan)'}}/></div>
+          </div>
+          <div style={{marginBottom:'16px'}}>
+            <div className="flex justify-between mb-1">
+              <span className="text-sm">File Uploads</span><span className="text-sm text-secondary">23 / 100</span>
+            </div>
+            <div className="progress-bar"><div className="progress-fill" style={{width:'23%',background:'var(--accent-blue)'}}/></div>
+          </div>
+          <div className="sep"/>
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="font-bold">Pro Plan</div>
+              <div className="text-secondary text-sm">$19/month · Renews Dec 1</div>
+            </div>
+            <button className="btn btn-secondary btn-sm">Manage Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+export default function App() {
+  const [page, setPage] = useState('landing');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [notif, setNotif] = useState(null);
+
+  const showNotif = useCallback((n) => setNotif(n), []);
+
+  const pageTitles = { dashboard:'Dashboard', study:'Study Assistant', data:'Data Analysis', quiz:'Quiz Generator', reports:'Reports', settings:'Settings' };
+  const inApp = ['dashboard','study','data','quiz','reports','settings'].includes(page);
+
+  if (page==='landing') return (
+    <>
+      <LandingPage onNavigate={setPage}/>
+      <Notification notif={notif} onClose={()=>setNotif(null)}/>
+    </>
+  );
+
+  if (page==='login') return (
+    <>
+      <AuthPage onNavigate={setPage} showNotif={showNotif}/>
+      <Notification notif={notif} onClose={()=>setNotif(null)}/>
+    </>
+  );
+
+  const renderPage = () => {
+    switch(page) {
+      case 'dashboard': return <Dashboard onNavigate={setPage}/>;
+      case 'study': return <StudyAssistant showNotif={showNotif}/>;
+      case 'data': return <DataAnalysis showNotif={showNotif}/>;
+      case 'quiz': return <QuizPage showNotif={showNotif}/>;
+      case 'reports': return <ReportsPage showNotif={showNotif}/>;
+      case 'settings': return <SettingsPage showNotif={showNotif}/>;
+      default: return <Dashboard onNavigate={setPage}/>;
+    }
+  };
+
+  return (
+    <div className="app-layout">
+      <Sidebar active={page} onNavigate={setPage} collapsed={sidebarCollapsed} onToggle={()=>setSidebarCollapsed(c=>!c)}/>
+      <div className={`main-content ${sidebarCollapsed?'sidebar-collapsed':''}`}>
+        <Topbar title={pageTitles[page]||'Solo AI'} onNavigate={setPage} onSidebarToggle={()=>setSidebarCollapsed(c=>!c)}/>
+        {renderPage()}
+      </div>
+      <Notification notif={notif} onClose={()=>setNotif(null)}/>
+    </div>
+  );
+}
+</script>
+
+<script type="text/babel">
+  const domContainer = document.getElementById('root');
+  const root = ReactDOM.createRoot(domContainer);
+  root.render(<App />);
+</script>
+</body>
+</html>
